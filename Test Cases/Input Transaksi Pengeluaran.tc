@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>Input Transaksi Pengeluaran</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>af456972-0cf6-4340-8037-7c4a333a7a9d</testCaseGuid>
+</TestCaseEntity>

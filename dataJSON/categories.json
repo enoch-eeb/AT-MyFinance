@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "name": "Makan & Minuman",
+    "type": "expense"
+  },
+  {
+    "id": 2,
+    "name": "Transportasi",
+    "type": "expense"
+  },
+  {
+    "id": 3,
+    "name": "Belanja",
+    "type": "expense"
+  },
+  {
+    "id": 4,
+    "name": "Tagihan & Utilitas",
+    "type": "expense"
+  },
+  {
+    "id": 5,
+    "name": "Hiburan",
+    "type": "expense"
+  },
+  {
+    "id": 6,
+    "name": "Kesehatan",
+    "type": "expense"
+  },
+  {
+    "id": 7,
+    "name": "Lain-lain",
+    "type": "expense"
+  },
+  {
+    "id": 8,
+    "name": "Gaji Bulanan",
+    "type": "income"
+  },
+  {
+    "id": 9,
+    "name": "Bonus",
+    "type": "income"
+  },
+  {
+    "id": 10,
+    "name": "Hadiah",
+    "type": "income"
+  },
+  {
+    "id": 11,
+    "name": "Investasi",
+    "type": "income"
+  },
+  {
+    "id": 12,
+    "name": "Lain-lain (Masuk)",
+    "type": "income"
+  },
+  {
+    "id": 13,
+    "name": "Investasi",
+    "type": "expense"
+  }
+]

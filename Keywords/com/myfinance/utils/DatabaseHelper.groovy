@@ -36,9 +36,8 @@ public class DatabaseHelper {
 			String user = GlobalVariable.DB_USER
 			String pass = GlobalVariable.DB_PASS
 			String driver = GlobalVariable.DB_DRIVER
-			
+
 			return Sql.newInstance(url, user, pass, driver)
-			
 		} catch (Exception e) {
 			KeywordUtil.markFailedAndStop("GAGAL KONEK DB (Cek Profile): " + e.getMessage())
 		}
@@ -75,12 +74,11 @@ public class DatabaseHelper {
 				JOIN categories c ON t.category_id = c.id
 				WHERE t.user_id = ${userId}
 			"""
-			
+
 			def row = sql.firstRow(query)
-			
+
 			//return current_balance hasil kalkulasi query
 			return (row.current_balance != null) ? row.current_balance : BigDecimal.ZERO
-			
 		} catch (Exception e) {
 			KeywordUtil.markFailed("Error Get Saldo: " + e.getMessage())
 			return BigDecimal.ZERO
@@ -88,7 +86,7 @@ public class DatabaseHelper {
 			closeDB(sql)
 		}
 	}
-	
+
 	/**
 	 * Fungsi 4: Cari User ID berdasarkan Email
 	 */
@@ -98,14 +96,13 @@ public class DatabaseHelper {
 		try {
 			//query select id by email
 			def row = sql.firstRow("SELECT id FROM users WHERE email = '" + email + "'")
-			
+
 			if (row == null) {
 				KeywordUtil.markFailedAndStop("User dengan email " + email + " tidak ditemukan di DB!")
 			}
-			
+
 			//kembalikan id sebagai integer
 			return row.id
-			
 		} catch (Exception e) {
 			KeywordUtil.markFailed("Error Get User ID: " + e.getMessage())
 			return 0
@@ -113,5 +110,4 @@ public class DatabaseHelper {
 			closeDB(sql)
 		}
 	}
-	
 }

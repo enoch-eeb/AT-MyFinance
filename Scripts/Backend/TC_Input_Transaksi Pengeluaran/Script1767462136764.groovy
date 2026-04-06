@@ -17,23 +17,18 @@ import com.kms.katalon.core.windows.keyword.WindowsBuiltinKeywords as Windows
 import internal.GlobalVariable as GlobalVariable
 import org.openqa.selenium.Keys as Keys
 
-import static com.kms.katalon.core.testcase.TestCaseFactory.findTestCase
-import static com.kms.katalon.core.testobject.ObjectRepository.findTestObject
-import com.kms.katalon.core.webservice.keyword.WSBuiltInKeywords as WS
 import com.kms.katalon.core.util.KeywordUtil
-import internal.GlobalVariable as GlobalVariable
-import com.kms.katalon.core.model.FailureHandling as FailureHandling
 import java.text.SimpleDateFormat
 import groovy.json.JsonSlurper
 import com.kms.katalon.core.configuration.RunConfiguration
+import org.apache.commons.lang.RandomStringUtils 
 
 String projectDir = RunConfiguration.getProjectDir()
 String jsonAcc = projectDir + '/dataJSON/account.json'
 def dataAcc = new JsonSlurper().parse(new File(jsonAcc))
-def emailAdmin= dataAcc.email
+def emailAdmin = dataAcc.email
 
 //pre-condition login & get cookie
-//note: pastikan tc_get_cookie menggunakan email yang sama atau diparameterisasi
 WebUI.callTestCase(findTestCase('Backend/TC_Get_Cookie'), [:], FailureHandling.STOP_ON_FAILURE)
 
 //step 1: ambil dynamic user id by email dari db
@@ -44,48 +39,55 @@ println "User ID ditemukan: " + userId
 BigDecimal saldoAwal = CustomKeywords.'com.myfinance.utils.DatabaseHelper.getSaldoUser'(userId)
 println "Saldo Awal DB: " + saldoAwal
 
-//step 3: setup data kategori dari json
+//step 3: setup data wallet dari json
+def listWallet = new JsonSlurper().parse(new File(projectDir + '/dataJSON/wallets.json'))
+def targetWallet = listWallet[0]
+println "Wallet ID dari JSON: " + targetWallet.id
+
+//step 4: setup data kategori dari json
 def listKategori = new JsonSlurper().parse(new File(projectDir + '/dataJSON/categories.json'))
-def targetKategori = listKategori[0] //makan & minum
+def targetKategori = listKategori[0] 
 
-//step 4: setup data transaksi
+//step 5: setup data transaksi dengan nilai dinamis
 String todaysDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date())
-String nominalStr = "50000"
+String nominalStr = "1" + RandomStringUtils.randomNumeric(4) 
 BigDecimal nominalDec = new BigDecimal(nominalStr)
+String dynamicTitle = "auto test " + RandomStringUtils.randomAlphabetic(5)
 
-//step 5: eksekusi api input transaksi
+//step 6: eksekusi api input transaksi dengan tambahan payment_method_id
 def response = WS.sendRequest(findTestObject('Backend/Transaction/POST_InputTransaksi', [
-    ('title')       : "AT Pengeluaran",
-    ('amount')      : nominalStr,
-    ('date')        : todaysDate,
-    ('category_id') : targetKategori.id.toString(),
-    ('description') : "Auto Check Balance with Dynamic ID",
-    ('cookieVal')   : GlobalVariable.session_cookie
+    ('title')             : dynamicTitle,
+    ('amount')            : nominalStr,
+    ('date')              : todaysDate,
+    ('category_id')       : targetKategori.id.toString(),
+    ('payment_method_id') : targetWallet.id.toString(),
+    ('description')       : "auto check balance dengan id dinamis",
+    ('cookieVal')         : GlobalVariable.session_cookie
 ]))
 
-//step 6: validasi respon api
-WS.verifyResponseStatusCode(response, 302)
+//step 7: validasi respon api
+WS.verifyResponseStatusCode(response, 201)
 
-def headers = response.getHeaderFields()
-def locHeader = headers.get('Location')
-String redirectUrl = (locHeader != null && !locHeader.isEmpty()) ? locHeader.get(0) : ""
+def responseBody = new JsonSlurper().parseText(response.getResponseBodyContent())
 
-if (!redirectUrl.contains('success=')) {
-    String errorDecoded = URLDecoder.decode(redirectUrl, "UTF-8")
-    KeywordUtil.markFailedAndStop("API Transaksi Gagal. Redirect: " + errorDecoded)
+//validasi json dari properti meta
+if (responseBody.meta == null || responseBody.meta.status != 'success') {
+    String errorMsg = responseBody.meta != null ? responseBody.meta.message : "respons tidak valid"
+    KeywordUtil.markFailedAndStop("api transaksi gagal. pesan: " + errorMsg)
 }
 
-//step 7: ambil saldo akhir user tersebut
+println "transaksi berhasil dengan id: " + responseBody.data.id
+
+//step 8: ambil saldo akhir user tersebut
 BigDecimal saldoAkhir = CustomKeywords.'com.myfinance.utils.DatabaseHelper.getSaldoUser'(userId)
 println "Saldo Akhir DB: " + saldoAkhir
 
-//step 8: validasi perhitungan
+//step 9: validasi perhitungan
 BigDecimal saldoExpected = saldoAwal.subtract(nominalDec)
 
 if (saldoAkhir.compareTo(saldoExpected) == 0) {
-	println "Saldo Akhir Seharusnya : " + saldoExpected
+    println "Saldo Akhir Seharusnya : " + saldoExpected
     println "PASSED: Saldo Valid untuk User ID " + userId
-	
 } else {
     KeywordUtil.markFailedAndStop("FAILED: Saldo Tidak Sesuai! Harusnya: " + saldoExpected + ", Aktual: " + saldoAkhir)
 }

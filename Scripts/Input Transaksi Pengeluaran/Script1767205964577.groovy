@@ -15,18 +15,18 @@ import internal.GlobalVariable as GlobalVariable
 // TAMBAHAN IMPORT PENTING:
 import com.kms.katalon.core.util.KeywordUtil 
 
-// --- STEP 1: LOGIN ---
+//login
 WebUI.callTestCase(findTestCase('Test Cases/Login Flow'), [:], FailureHandling.STOP_ON_FAILURE)
 
-// Tunggu dashboard stabil
+//tunggu loading
 WebUI.delay(5)
 
-// --- STEP 2: CEK SALDO AWAL ---
+//cek saldo awal
 def objSaldo = findTestObject('Object Repository/Frontend/Dashboard/txt_Saldo')
 def objMata  = findTestObject('Object Repository/Frontend/Dashboard/btn_ToogleSaldo')
 String rawText = WebUI.getText(objSaldo)
 
-// PERBAIKAN 1: Deklarasi variabel dulu, baru di-print
+//declare var saldo - lalu print
 int saldoAwal = 0 
 println "Cek kondisi teks awal di layar: " + rawText
 
@@ -36,19 +36,18 @@ try {
     println "Aman bos. Saldo sudah terbuka: " + saldoAwal
 
 } catch (NumberFormatException e) {
-    // --- BLOK INI CUMA JALAN KALAU SALDO MASIH DISENSOR ---
     println "Wah, saldo disensor (Bintang/Hidden). Robot klik tombol mata dulu..."
     
-    // 1. Klik tombol mata
+    //klik tombol mata
     WebUI.click(objMata)
     
-    // 2. Tunggu sebentar biar animasinya kelar
+    //tunggu sebentar biar animasinya kelar
     WebUI.delay(1)
     
-    // 3. Ambil ulang teksnya
+    //ambil ulang teksnya
     rawText = WebUI.getText(objSaldo)
     
-    // 4. Konversi lagi jadi angka
+    //konversi lagi jadi angka
     saldoAwal = rawText.replace('Rp', '').replace('.', '').replace(' ', '').trim().toInteger()
     
     println "Sukses buka sensor! Saldo sekarang: " + saldoAwal
@@ -69,6 +68,10 @@ WebUI.setText(findTestObject('Object Repository/Frontend/Transaksi/input_Judul')
 
 WebUI.setText(findTestObject('Object Repository/Frontend/Transaksi/input_Nominal'), nominalPengeluaran.toString())
 
+WebUI.click(findTestObject('Object Repository/Frontend/Transaksi/input_Method'))
+WebUI.delay(1)
+
+WebUI.click(findTestObject('Object Repository/Frontend/Transaksi/option_Cash'))
 // Buka Dropdown
 WebUI.click(findTestObject('Object Repository/Frontend/Transaksi/input_Kategori'))
 WebUI.delay(1)
@@ -91,7 +94,6 @@ WebUI.click(findTestObject('Object Repository/Frontend/Sidebar/Dashboard'))
 WebUI.delay(2)
 
 
-// --- STEP 4: VALIDASI MATEMATIKA ---
 
 // Ambil Saldo Akhir
 WebUI.click(objMata)
